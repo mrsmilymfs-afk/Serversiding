@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roblox Server Console</title>
+<style>
+:root{color-scheme:dark;--bg:#090d14;--panel:#101722;--panel2:#0b111b;--line:#202c3b;--muted:#8291a5;--text:#e8eef7;--green:#5ee0a0;--red:#ff727c;--blue:#83b8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 15% -10%,#14263a 0%,transparent 60%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 20px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#4c9cff,#6ce0ad);display:grid;place-items:center;color:#07111b;font-weight:900;font-size:19px}.brand h1{font-size:18px;margin:0;letter-spacing:.2px}.sub{color:var(--muted);font-size:12px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,.8fr);gap:16px}.panel{background:linear-gradient(180deg,#121b28,#0e1520);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 35px #0003}.panelHead{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.panelHead h2{font-size:13px;margin:0;letter-spacing:.5px;text-transform:uppercase}.panelBody{padding:16px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}.field input{width:100%;background:#080e17;border:1px solid #263448;border-radius:9px;padding:10px 11px;color:var(--text);outline:none}.field input:focus,textarea:focus{border-color:#579de9;box-shadow:0 0 0 3px #579de91a}.editorTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;color:var(--muted);font-size:12px}.editor{width:100%;min-height:380px;resize:vertical;background:#080e17;border:1px solid #263448;border-radius:11px;padding:15px;color:#d7e6fa;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4;outline:none;white-space:pre;overflow:auto}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{border:1px solid #2b3a4d;background:#172333;color:#dce8f6;border-radius:9px;padding:9px 13px;font-weight:650;cursor:pointer}.btn:hover{filter:brightness(1.15)}.btn.primary{background:linear-gradient(135deg,#267d59,#1b9b69);border-color:#26976a;color:white}.btn.danger{background:#311b25;border-color:#66303d;color:#ffb6bd}.btn:disabled{opacity:.45;cursor:not-allowed}.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{padding:13px;background:#0a111b;border:1px solid var(--line);border-radius:11px}.stat strong{font-size:24px;display:block;line-height:1.2}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}.statusLine{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-top:12px}.dot{width:8px;height:8px;border-radius:50%;background:#69788c}.dot.live{background:var(--green);box-shadow:0 0 10px #5ee0a055}.console{min-height:150px;max-height:290px;overflow:auto;background:#080e17;border:1px solid #263448;border-radius:10px;padding:12px;font:12px/1.55 ui-monospace,monospace;color:#b8c9dc;white-space:pre-wrap;word-break:break-word}.entry{padding:9px 0;border-bottom:1px solid #1a2634}.entry:last-child{border:0}.ok{color:var(--green)}.err{color:var(--red)}.hint{color:var(--muted);font-size:12px;margin:10px 0 0}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.smallBtn{background:none;border:0;color:var(--blue);cursor:pointer;font-size:12px}.footer{color:#64758b;text-align:center;font-size:11px;margin-top:22px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.editor{min-height:300px}} 
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">R</div><div><h1>Roblox Server Console</h1><div class="sub">Private control panel · your own experience only</div></div></div>
+    <div class="pill">Luau · Server-side · Relay connection</div>
+  </header>
+
+  <section class="panel" style="margin-bottom:16px">
+    <div class="panelHead"><h2>Connection settings</h2><span class="sub">Saved only in this page session</span></div>
+    <div class="panelBody">
+      <div class="row">
+        <div class="field"><label for="worker">Worker URL</label><input id="worker" placeholder="https://your-worker.workers.dev"></div>
+        <div class="field"><label for="token">Dashboard token</label><input id="token" type="password" placeholder="Your DASHBOARD_TOKEN"></div>
+      </div>
+      <div class="actions"><button class="btn primary" id="connect">Connect dashboard</button><button class="btn" id="disconnect">Disconnect</button><span id="connectionText" class="statusLine"><i class="dot" id="connectionDot"></i>Not connected</span></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <main class="panel">
+      <div class="panelHead"><h2>Script editor</h2><span class="sub" id="charCount">0 characters</span></div>
+      <div class="panelBody">
+        <div class="editorTop"><span>SERVER LUАU</span><span>Ctrl / ⌘ + Enter to execute</span></div>
+        <textarea class="editor" id="code" spellcheck="false" autocapitalize="off" autocomplete="off">print("Hello from the Roblox server!")
+
+local Players = game:GetService("Players")
+print("Players in this server:", #Players:GetPlayers())</textarea>
+        <div class="actions">
+          <button class="btn primary" id="execute">▶ Execute on active servers</button>
+          <button class="btn" id="load">Load .lua</button>
+          <button class="btn" id="save">Save .lua</button>
+          <button class="btn danger" id="clear">Clear</button>
+          <input type="file" id="file" accept=".lua,.luau,.txt" hidden>
+        </div>
+        <p class="hint">A command is sent to every Roblox server that has checked in during the last 20 seconds. Servers started after submission won't receive that command.</p>
+      </div>
+    </main>
+
+    <aside style="display:flex;flex-direction:column;gap:16px">
+      <section class="panel">
+        <div class="panelHead"><h2>Live status</h2><button class="smallBtn" id="refresh">Refresh</button></div>
+        <div class="panelBody">
+          <div class="statGrid">
+            <div class="stat"><strong id="serverCount">—</strong><span>Active servers</span></div>
+            <div class="stat"><strong id="queueCount">—</strong><span>Queued scripts</span></div>
+          </div>
+          <div class="statusLine"><i class="dot" id="gameDot"></i><span id="gameStatus">Waiting for connection</span></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panelHead"><h2>Execution output</h2><button class="smallBtn" id="clearOutput">Clear</button></div>
+        <div class="panelBody"><div class="console" id="output">Console ready. Connect the dashboard and join your Roblox game.</div></div>
+      </section>
+    </aside>
+  </div>
+  <div class="footer">Use only in experiences you own or are authorized to administer. Keep both relay tokens private.</div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let timer = null, seenResults = new Set(), connected = false;
+
+function baseUrl(){ return $("worker").value.trim().replace(/\/+$/, ""); }
+function authHeaders(){ return { "Authorization": "Bearer " + $("token").value.trim(), "Content-Type": "application/json" }; }
+function log(message, kind="") {
+  const box = $("output");
+  if (box.textContent.startsWith("Console ready.")) box.textContent = "";
+  const line = document.createElement("div");
+  line.className = "entry " + kind;
+  line.textContent = "[" + new Date().toLocaleTimeString() + "] " + message;
+  box.prepend(line);
+}
+function setConnection(ok, text){
+  connected = ok;
+  $("connectionText").lastChild.textContent = text;
+  $("connectionDot").className = "dot" + (ok ? " live" : "");
+}
+async function api(path, options={}) {
+  if (!baseUrl()) throw new Error("Enter your Worker URL.");
+  const response = await fetch(baseUrl() + path, { ...options, headers: { ...authHeaders(), ...(options.headers||{}) } });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || ("HTTP " + response.status));
+  return data;
+}
+async function refreshStatus(){
+  if (!connected) return;
+  try {
+    const data = await api("/api/status");
+    $("serverCount").textContent = data.activeServerCount ?? 0;
+    $("queueCount").textContent = data.queuedCommands ?? 0;
+    $("gameStatus").textContent = (data.activeServerCount || 0) + " Roblox server(s) connected";
+    $("gameDot").className = "dot" + (data.activeServerCount ? " live" : "");
+    for (const result of (data.results || []).slice().reverse()) {
+      const key = result.commandId + ":" + result.serverId;
+      if (seenResults.has(key)) continue;
+      seenResults.add(key);
+      const shortId = String(result.serverId).slice(0, 14);
+      log("Server " + shortId + " · " + result.status.toUpperCase() + "\n" + (result.output || "(no output)"), result.status === "ok" ? "ok" : "err");
+    }
+  } catch (error) {
+    $("gameStatus").textContent = error.message;
+    $("gameDot").className = "dot";
+    setConnection(false, "Connection error");
+    if (timer) clearInterval(timer);
+    timer = null;
+  }
+}
+$("connect").addEventListener("click", async () => {
+  try {
+    if (!baseUrl() || !$("token").value.trim()) throw new Error("Enter both the Worker URL and dashboard token.");
+    await api("/api/status");
+    setConnection(true, "Dashboard connected");
+    log("Dashboard connected to relay.", "ok");
+    if (timer) clearInterval(timer);
+    await refreshStatus();
+    timer = setInterval(refreshStatus, 3000);
+  } catch (error) {
+    setConnection(false, error.message);
+    log(error.message, "err");
+  }
+});
+$("disconnect").addEventListener("click", () => {
+  if (timer) clearInterval(timer);
+  timer = null;
+  setConnection(false, "Disconnected");
+  $("gameStatus").textContent = "Not connected";
+  $("gameDot").className = "dot";
+});
+$("execute").addEventListener("click", async () => {
+  const code = $("code").value;
+  if (!code.trim()) return log("Editor is empty.", "err");
+  $("execute").disabled = true;
+  try {
+    const result = await api("/api/command", { method: "POST", body: JSON.stringify({ code }) });
+    log("Command queued: " + result.commandId + " · target servers: " + result.targetedServers, "ok");
+    await refreshStatus();
+  } catch (error) {
+    log(error.message, "err");
+  } finally {
+    $("execute").disabled = false;
+  }
+});
+$("load").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  $("code").value = await file.text();
+  updateCount();
+  log("Loaded " + file.name, "ok");
+  event.target.value = "";
+});
+$("save").addEventListener("click", () => {
+  const blob = new Blob([$("code").value], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "roblox-script.luau"; a.click();
+  URL.revokeObjectURL(url);
+});
+$("clear").addEventListener("click", () => { $("code").value = ""; updateCount(); });
+$("clearOutput").addEventListener("click", () => { $("output").textContent = "Output cleared."; seenResults.clear(); });
+$("refresh").addEventListener("click", refreshStatus);
+function updateCount(){ $("charCount").textContent = $("code").value.length.toLocaleString() + " characters"; }
+$("code").addEventListener("input", updateCount);
+$("code").addEventListener("keydown", event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") $("execute").click();
+  if (event.key === "Tab") {
+    event.preventDefault();
+    const el = event.target, start = el.selectionStart, end = el.selectionEnd;
+    el.setRangeText("    ", start, end, "end");
+  }
+});
+updateCount();
+</script>
+</body>
+</html>
